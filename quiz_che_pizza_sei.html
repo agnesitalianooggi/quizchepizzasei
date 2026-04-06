@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Che pizza sei? 🍕</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --tomato: #D0392B;
+    --tomato-light: #F5E8E6;
+    --crust: #F5EFE0;
+    --crust-dark: #E8DCBD;
+    --cheese: #F0C040;
+    --basil: #2D6A4F;
+    --text: #1A1008;
+    --muted: #7A6A50;
+    --white: #FFFDF7;
+    --shadow: 0 4px 24px rgba(26,16,8,0.10);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--crust);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 600px;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .header-icon {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 0.5rem;
+    animation: spin 0.7s ease both 0.2s;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(-15deg) scale(0.7); opacity: 0; }
+    to { transform: rotate(0deg) scale(1); opacity: 1; }
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 900;
+    color: var(--tomato);
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+
+  .header p {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 0.6rem;
+    line-height: 1.6;
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* PROGRESS */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 5px;
+    background: var(--crust-dark);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--tomato);
+    border-radius: 99px;
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  }
+
+  .progress-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* QUESTION CARD */
+  .card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    animation: fadeUp 0.35s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { transform: translateY(16px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  @keyframes fadeDown {
+    from { transform: translateY(-10px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .q-num {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--tomato);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 0.6rem;
+  }
+
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.1rem, 3vw, 1.35rem);
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 1.4rem;
+    line-height: 1.3;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--crust);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    text-align: left;
+    line-height: 1.4;
+  }
+
+  .opt:hover { border-color: var(--crust-dark); background: var(--crust-dark); }
+  .opt:active { transform: scale(0.985); }
+
+  .opt.selected {
+    border-color: var(--tomato);
+    background: var(--tomato-light);
+  }
+
+  .opt-letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--white);
+    border: 1.5px solid var(--crust-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  .opt.selected .opt-letter {
+    background: var(--tomato);
+    border-color: var(--tomato);
+    color: #fff;
+  }
+
+  /* NAV */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+  }
+
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 22px;
+    border-radius: 10px;
+    border: 2px solid var(--crust-dark);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, transform 0.1s, opacity 0.15s;
+  }
+
+  .btn:hover { background: var(--crust-dark); color: var(--text); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--tomato);
+    border-color: var(--tomato);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: #a82a1e; border-color: #a82a1e; color: #fff; }
+  .btn-primary:disabled { background: var(--crust-dark); border-color: var(--crust-dark); color: var(--muted); }
+
+  /* RESULT */
+  .result {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    box-shadow: var(--shadow);
+    text-align: center;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .result-icon {
+    font-size: 72px;
+    display: block;
+    margin-bottom: 1rem;
+    animation: pop 0.5s cubic-bezier(.34,1.56,.64,1) both 0.1s;
+  }
+
+  @keyframes pop {
+    from { transform: scale(0.4); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .result-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--tomato);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 0.4rem;
+  }
+
+  .result-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 900;
+    color: var(--text);
+    margin-bottom: 0.2rem;
+  }
+
+  .result-tagline {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+  }
+
+  .result-desc {
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 420px;
+    margin: 0 auto 2rem;
+  }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+
+  .score-pill {
+    background: var(--crust);
+    border-radius: 12px;
+    padding: 12px 8px;
+  }
+
+  .score-pill .pill-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    display: block;
+  }
+
+  .score-pill .pill-count {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    display: block;
+  }
+
+  .pill-a .pill-letter { color: #185FA5; }
+  .pill-b .pill-letter { color: var(--tomato); }
+  .pill-c .pill-letter { color: var(--basil); }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--crust-dark);
+    margin: 1.5rem 0;
+  }
+
+  .other-results {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+    margin-bottom: 2rem;
+  }
+
+  .other-result-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .other-result-item .oi-emoji { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .other-result-item strong { color: var(--text); font-weight: 500; }
+
+  footer {
+    text-align: center;
+    margin-top: 3rem;
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <span class="header-icon">🍕</span>
+    <h1>Che pizza sei?</h1>
+    <p>Leggi le domande e scegli la risposta A, B o C. Alla fine, guarda quale lettera hai scelto più spesso!</p>
+  </div>
+
+  <div id="app"></div>
+
+  <footer>Quiz para alunos de italiano · Nível A1</footer>
+</div>
+
+<script>
+const questions = [
+  { text: "Come sei di carattere?", options: ["Tradizionale e gentile.", "Energetico e avventuroso.", "Elegante e un po' particolare."] },
+  { text: "Qual è il tuo colore preferito?", options: ["Rosso o Bianco.", "Giallo o Arancione.", "Verde o Marrone."] },
+  { text: "Cosa mangi a colazione?", options: ["Cornetto e cappuccino.", "Pane, salame e uova.", "Frutta e yogurt biologico."] },
+  { text: "Cosa fai nel tempo libero?", options: ["Guardo la TV con la famiglia.", "Faccio sport o vado in discoteca.", "Leggo un libro o vado in un museo."] },
+  { text: "Quale animale preferisci?", options: ["Il cane.", "Il leone.", "Il gatto."] },
+  { text: "Dove vai in vacanza?", options: ["Al mare in Italia.", "In una città caotica come New York.", "In montagna, in mezzo alla natura."] },
+  { text: "Com'è la tua casa ideale?", options: ["Piccola e accogliente.", "Grande e moderna.", "Antica e artistica."] },
+  { text: "Quale musica ascolti?", options: ["Musica pop italiana.", "Rock o musica elettronica.", "Musica classica o Jazz."] },
+  { text: "Come studi l'italiano?", options: ["Scrivo molte parole sul quaderno.", "Parlo molto con tutti!", "Guardo film e leggo articoli difficili."] },
+  { text: "Qual è il tuo ingrediente preferito?", options: ["Il pomodoro semplice.", "Il peperoncino (piccante!).", "Le verdure o il tartufo."] }
+];
+
+const results = {
+  A: { name: "Pizza Margherita", emoji: "🍕", label: "Maggioranza di A", tagline: "Classica e amata da tutti", desc: "Sei una persona classica e amata da tutti. Ti piacciono le cose semplici ma fatte bene. Sei il cuore del gruppo e un vero amico/a." },
+  B: { name: "Pizza Diavola", emoji: "🌶️", label: "Maggioranza di B", tagline: "Dinamica e piccante!", desc: "Sei una persona dinamica, forte e piena di energia. Non hai paura delle sfide e ti piace vivere la vita con un po' di \"pepe\" (e piccante!)." },
+  C: { name: "Pizza Ortolana", emoji: "🥦", label: "Maggioranza di C", tagline: "Riflessiva e armoniosa", desc: "Sei una persona riflessiva, tranquilla e molto attenta ai dettagli. Ami la natura, l'arte e cerchi sempre l'armonia in tutto quello che fai." }
+};
+
+const others = {
+  A: [
+    { emoji: "🌶️", name: "Pizza Diavola", desc: "Sei dinamico/a e pieno/a di energia. Non hai paura delle sfide!" },
+    { emoji: "🥦", name: "Pizza Ortolana", desc: "Sei riflessivo/a e ami la natura e l'arte." }
+  ],
+  B: [
+    { emoji: "🍕", name: "Pizza Margherita", desc: "Sei classico/a e amato/a da tutti. Le cose semplici sono le migliori!" },
+    { emoji: "🥦", name: "Pizza Ortolana", desc: "Sei riflessivo/a e ami la natura e l'arte." }
+  ],
+  C: [
+    { emoji: "🍕", name: "Pizza Margherita", desc: "Sei classico/a e amato/a da tutti. Le cose semplici sono le migliori!" },
+    { emoji: "🌶️", name: "Pizza Diavola", desc: "Sei dinamico/a e pieno/a di energia. Non hai paura delle sfide!" }
+  ]
+};
+
+let answers = new Array(questions.length).fill(null);
+let current = 0;
+let done = false;
+
+function render() {
+  const app = document.getElementById('app');
+  if (done) { renderResult(app); return; }
+  const q = questions[current];
+  const progress = (current / questions.length) * 100;
+  app.innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
+      <span class="progress-label">${current + 1} / ${questions.length}</span>
+    </div>
+    <div class="card">
+      <p class="q-num">Domanda ${current + 1}</p>
+      <p class="q-text">${q.text}</p>
+      <div class="options">
+        ${q.options.map((opt, i) => {
+          const l = ['A','B','C'][i];
+          const sel = answers[current] === l ? 'selected' : '';
+          return `<button class="opt ${sel}" onclick="choose('${l}')"><span class="opt-letter">${l}</span>${opt}</button>`;
+        }).join('')}
+      </div>
+      <div class="nav">
+        <button class="btn" onclick="prev()" ${current === 0 ? 'disabled' : ''}>← Indietro</button>
+        ${current < questions.length - 1
+          ? `<button class="btn btn-primary" onclick="next()" ${answers[current] === null ? 'disabled' : ''}>Avanti →</button>`
+          : `<button class="btn btn-primary" onclick="finish()" ${answers[current] === null ? 'disabled' : ''}>Vedi risultato 🍕</button>`
+        }
+      </div>
+    </div>
+  `;
+}
+
+function renderResult(app) {
+  const counts = { A: 0, B: 0, C: 0 };
+  answers.forEach(a => { if (a) counts[a]++; });
+  const winner = Object.entries(counts).sort((a,b) => b[1]-a[1])[0][0];
+  const r = results[winner];
+  const oth = others[winner];
+  app.innerHTML = `
+    <div class="result">
+      <span class="result-icon">${r.emoji}</span>
+      <p class="result-label">${r.label}</p>
+      <p class="result-name">${r.name}!</p>
+      <p class="result-tagline">${r.tagline}</p>
+      <p class="result-desc">${r.desc}</p>
+      <div class="score-grid">
+        <div class="score-pill pill-a"><span class="pill-letter">A × ${counts.A}</span><span class="pill-count">Margherita</span></div>
+        <div class="score-pill pill-b"><span class="pill-letter">B × ${counts.B}</span><span class="pill-count">Diavola</span></div>
+        <div class="score-pill pill-c"><span class="pill-letter">C × ${counts.C}</span><span class="pill-count">Ortolana</span></div>
+      </div>
+      <hr class="divider">
+      <div class="other-results">
+        ${oth.map(o => `<div class="other-result-item"><span class="oi-emoji">${o.emoji}</span><div><strong>${o.name}</strong><br>${o.desc}</div></div>`).join('')}
+      </div>
+      <button class="btn btn-primary" onclick="restart()">Ricomincia il quiz</button>
+    </div>
+  `;
+}
+
+function choose(l) { answers[current] = l; render(); }
+function next() { if (current < questions.length - 1) { current++; render(); } }
+function prev() { if (current > 0) { current--; render(); } }
+function finish() { done = true; render(); }
+function restart() { answers = new Array(questions.length).fill(null); current = 0; done = false; render(); }
+
+render();
+</script>
+</body>
+</html>
